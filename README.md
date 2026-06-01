@@ -115,9 +115,17 @@ In another terminal:
 ./docker/run.sh ros2 topic echo /scan --no-arr   # message header / metadata
 ```
 
-To view it as a radar, run **RViz2** on a desktop on the same network (set the
-Fixed Frame to `laser` and add a *LaserScan* display on `/scan`), or on the Pi
-with a display attached (add `ros-jazzy-rviz2` to `docker/Containerfile` first).
+To view it as a radar, run **RViz2** on a desktop on the same network with the
+included config (top-down, green points, Best-Effort QoS to match the publisher):
+
+```bash
+rviz2 -d $(ros2 pkg prefix lds_ros2)/share/lds_ros2/rviz/lds.rviz
+```
+
+It uses Fixed Frame `laser`; publish a transform for it if you don't already have
+one, e.g. `ros2 run tf2_ros static_transform_publisher --frame-id map --child-frame-id laser`.
+RViz on a headless Pi needs a virtual display (Xvfb + software GL) — running it on
+a networked desktop is far simpler.
 
 ## Parameters
 

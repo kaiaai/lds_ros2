@@ -37,7 +37,7 @@ endif()
 install(TARGETS lds_node
   DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY config launch
+install(DIRECTORY config launch rviz
   DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
