@@ -1,0 +1,23 @@
+# ROS 2 Jazzy build/run environment for lds_ros2 on a Raspberry Pi (arm64).
+# Works with both Podman and Docker:  podman build -t lds_ros2:jazzy -f docker/Containerfile .
+FROM ros:jazzy-ros-base
+
+# Tools + lgpio (for host-driven LiDAR motor PWM: LDS02RR, Delta-2A).
+# liblgpio-dev is in Ubuntu 24.04 universe; if the apt package is ever missing,
+# the second block builds it from source.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git \
+      python3-colcon-common-extensions \
+      ros-jazzy-rviz2 \
+    && (apt-get install -y --no-install-recommends liblgpio-dev \
+        || (git clone --depth 1 https://github.com/joan2937/lg /tmp/lg \
+            && make -C /tmp/lg && make -C /tmp/lg install && ldconfig \
+            && rm -rf /tmp/lg)) \
+    && rm -rf /var/lib/apt/lists/*
+
+# Source ROS for every interactive shell.
+RUN echo 'source /opt/ros/jazzy/setup.bash' >> /root/.bashrc \
+    && echo '[ -f /ros2_ws/install/setup.bash ] && source /ros2_ws/install/setup.bash' >> /root/.bashrc
+
+WORKDIR /ros2_ws
+CMD ["bash"]

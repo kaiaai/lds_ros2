@@ -1,0 +1,14 @@
+# colcon
+build/
+install/
+log/
+
+# editors / OS
+*.swp
+*~
+.vscode/
+.DS_Store
+
+# python
+__pycache__/
+*.pyc

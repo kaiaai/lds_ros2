@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>lds_ros2</name>
+  <version>0.1.0</version>
+  <description>
+    ROS 2 driver that reads a 2D LiDAR (LDROBOT LD14P, Xiaomi LDS02RR,
+    3irobotix Delta-2A) from a serial port on a Raspberry Pi and publishes
+    sensor_msgs/LaserScan. Reuses the kaiaai/LDS packet decoders and drives the
+    motor on-host (UART for the LD14P, GPIO PWM + PID for host-driven LiDARs).
+  </description>
+  <maintainer email="iliao@kaia.ai">Ilia O.</maintainer>
+  <license>Apache-2.0</license>
+  <url type="website">https://makerspet.com</url>
+  <url type="repository">https://github.com/kaiaai/lds_ros2</url>
+  <author email="iliao@kaia.ai">Ilia O.</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

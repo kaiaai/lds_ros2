@@ -1,0 +1,17 @@
+/lds_node:
+  ros__parameters:
+    model: "LDROBOT-LD14P"
+    port: "/dev/serial0"
+    baud: 0                 # 0 = model default (230400)
+    frame_id: "laser"
+    topic: "scan"
+    scan_size: 720          # number of bins in the published LaserScan
+    angle_offset_deg: 0.0
+    clockwise: true
+    range_min: 0.10
+    range_max: 8.0
+    intensities: false
+    mask_radius: 0.0        # ignore returns closer than this (meters); 0 = off
+    motor:
+      control: true         # send start + set-speed over UART; stop on exit
+      scan_freq: 6.0        # LD14P valid range 2-8 Hz
