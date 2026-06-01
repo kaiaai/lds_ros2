@@ -76,18 +76,21 @@ git clone https://github.com/kaiaai/lds_ros2 ~/lds_ros2
 cd ~/lds_ros2
 
 ./docker/build.sh                      # build the ROS 2 Jazzy image (once)
-./docker/run.sh colcon build           # compile the package
-# run the LD14P (override SERIAL_DEV / GPIOCHIP if yours differ):
-./docker/run.sh bash -lc \
-  'source install/setup.bash && ros2 launch lds_ros2 lds.launch.py params:=ld14p.yaml'
+./docker/run.sh colcon build           # compile the package (persists in the container)
+./docker/run.sh ros2 launch lds_ros2 lds.launch.py params:=ld14p.yaml
 ```
 
-`docker/run.sh` passes the serial port and GPIO chip into the container and
-(under Podman) keeps your `dialout`/`gpio` group membership. Override the devices
-if needed:
+`docker/run.sh` keeps a persistent container named `lds_ros2_dev`, mounts this
+repo as a colcon package, and passes the serial port and GPIO chip through —
+exposing the serial device inside as `/dev/serial0` (the config default) and,
+under Podman, keeping your `dialout`/`gpio` group membership. It sources ROS and
+the workspace overlay for you. Press **Ctrl-C** to stop (the motor is switched
+off on shutdown); `./docker/run.sh down` removes the container.
+
+Override the host devices if yours differ:
 
 ```bash
-SERIAL_DEV=/dev/ttyUSB0 GPIOCHIP=/dev/gpiochip4 ./docker/run.sh ...
+SERIAL_DEV=/dev/ttyUSB0 GPIOCHIP=/dev/gpiochip4 ./docker/run.sh ros2 launch ...
 ```
 
 Prefer Docker? `CONTAINER_ENGINE=docker ./docker/build.sh` (you may need
@@ -97,24 +100,24 @@ Prefer Docker? `CONTAINER_ENGINE=docker ./docker/build.sh` (you may need
 
 ```bash
 # Xiaomi LDS02RR — the Pi spins the motor (needs the GPIO chip passed through)
-./docker/run.sh bash -lc \
-  'source install/setup.bash && ros2 launch lds_ros2 lds.launch.py params:=lds02rr.yaml'
+./docker/run.sh ros2 launch lds_ros2 lds.launch.py params:=lds02rr.yaml
 
 # 3irobotix Delta-2A
-./docker/run.sh bash -lc \
-  'source install/setup.bash && ros2 launch lds_ros2 lds.launch.py params:=delta_2a.yaml'
+./docker/run.sh ros2 launch lds_ros2 lds.launch.py params:=delta_2a.yaml
 ```
 
 ### See the scan
 
+In another terminal:
+
 ```bash
-ros2 topic echo /scan --no-arr      # headers only
-ros2 topic hz /scan                 # ~5-6 Hz
+./docker/run.sh ros2 topic hz /scan         # ~5-6 Hz
+./docker/run.sh ros2 topic echo /scan --no-arr   # message header / metadata
 ```
 
 To view it as a radar, run **RViz2** on a desktop on the same network (set the
 Fixed Frame to `laser` and add a *LaserScan* display on `/scan`), or on the Pi
-with a display attached: `./docker/run.sh bash -lc 'source install/setup.bash && rviz2'`.
+with a display attached (add `ros-jazzy-rviz2` to `docker/Containerfile` first).
 
 ## Parameters
 

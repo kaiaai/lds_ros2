@@ -5,10 +5,11 @@ FROM ros:jazzy-ros-base
 # Tools + lgpio (for host-driven LiDAR motor PWM: LDS02RR, Delta-2A).
 # liblgpio-dev is in Ubuntu 24.04 universe; if the apt package is ever missing,
 # the second block builds it from source.
+# Lean image: build tools + lgpio only. RViz is normally run on a desktop on the
+# same network; if you want it on a Pi with a display, add `ros-jazzy-rviz2` here.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake git \
       python3-colcon-common-extensions \
-      ros-jazzy-rviz2 \
     && (apt-get install -y --no-install-recommends liblgpio-dev \
         || (git clone --depth 1 https://github.com/joan2937/lg /tmp/lg \
             && make -C /tmp/lg && make -C /tmp/lg install && ldconfig \

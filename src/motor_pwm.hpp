@@ -69,8 +69,16 @@ public:
     duty = std::min(std::max(duty, 0.0), 1.0);
 #ifdef LDS_HAVE_LGPIO
     if (handle_ >= 0) {
-      lgTxPwm(handle_, gpio_, static_cast<float>(freq_hz_),
-              static_cast<float>(duty * 100.0), 0, 0);
+      if (duty <= 0.0) {
+        // lgTxPwm(0) only stops the waveform and can leave the pad latched HIGH
+        // (= MOT_EN full-on). Stop the PWM, then force the pad LOW so the motor
+        // actually turns off.
+        lgTxPwm(handle_, gpio_, static_cast<float>(freq_hz_), 0.0f, 0, 0);
+        lgGpioWrite(handle_, gpio_, 0);
+      } else {
+        lgTxPwm(handle_, gpio_, static_cast<float>(freq_hz_),
+                static_cast<float>(duty * 100.0), 0, 0);
+      }
     }
 #else
     (void)duty;
@@ -81,7 +89,10 @@ public:
   {
 #ifdef LDS_HAVE_LGPIO
     if (handle_ >= 0) {
+      // Leave the pad driven LOW (motor off) *before* releasing the line; a line
+      // released from a LOW state stays low, but one released mid-PWM stays high.
       lgTxPwm(handle_, gpio_, static_cast<float>(freq_hz_), 0.0f, 0, 0);
+      lgGpioWrite(handle_, gpio_, 0);
       lgGpioFree(handle_, gpio_);
       lgGpiochipClose(handle_);
       handle_ = -1;
